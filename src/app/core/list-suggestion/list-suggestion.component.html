@@ -1,0 +1,81 @@
+<!-- src/app/core/list-suggestion/list-suggestion.component.html -->
+<div class="suggestions-container">
+  <h1 class="title">Liste des suggestions</h1>
+  
+  <!-- Two-way binding avec ngModel pour la barre de recherche -->
+  <div class="search-bar">
+    <input 
+      type="text" 
+      [(ngModel)]="searchText"
+      placeholder="Rechercher par titre ou catégorie"
+      class="search-input"
+    />
+  </div>
+
+  <!-- NgFor pour afficher la liste des suggestions filtrées -->
+  <div class="suggestions-list">
+    <div 
+      *ngFor="let suggestion of filteredSuggestions" 
+      class="suggestion-card"
+      [ngClass]="{
+        'status-acceptee': suggestion.status === 'acceptee',
+        'status-refusee': suggestion.status === 'refusee',
+        'status-attente': suggestion.status === 'en_attente'
+      }"
+    >
+      <div class="suggestion-header">
+        <!-- Interpolation pour afficher le titre -->
+        <h2 class="suggestion-title">{{ suggestion.title }}</h2>
+        <span class="suggestion-date">{{ formatDate(suggestion.date) }}</span>
+      </div>
+
+      <div class="suggestion-meta">
+        <!-- Interpolation pour la catégorie -->
+        <span class="category-badge">{{ suggestion.category }}</span>
+        <span 
+          class="status-badge"
+          [ngClass]="{
+            'badge-acceptee': suggestion.status === 'acceptee',
+            'badge-refusee': suggestion.status === 'refusee',
+            'badge-attente': suggestion.status === 'en_attente'
+          }"
+        >
+          <!-- Interpolation pour le statut -->
+          {{ suggestion.status === 'acceptee' ? 'ACCEPTÉE' : 
+             suggestion.status === 'refusee' ? 'REFUSÉE' : 'EN ATTENTE' }}
+        </span>
+      </div>
+
+      <!-- Interpolation pour la description -->
+      <p class="suggestion-description">{{ suggestion.description }}</p>
+
+      <!-- NgIf pour afficher les boutons seulement si le statut n'est pas refusé -->
+      <div class="suggestion-actions" *ngIf="shouldShowButtons(suggestion.status)">
+        <!-- Event binding pour le bouton Like -->
+        <button 
+          class="btn-like"
+          (click)="incrementLikes(suggestion)"
+        >
+          <span class="icon">👍</span>
+          <!-- Interpolation pour afficher le nombre de likes -->
+          {{ suggestion.likes || 0 }}
+        </button>
+
+        <!-- Event binding et Property binding pour le bouton Favoris -->
+        <button 
+          class="btn-favorite"
+          [class.is-favorite]="suggestion.isFavorite"
+          (click)="toggleFavorite(suggestion)"
+        >
+          <span class="icon">{{ suggestion.isFavorite ? '★' : '☆' }}</span>
+          {{ suggestion.isFavorite ? 'Retiré des favoris' : 'Ajouter aux favoris' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NgIf pour afficher un message si aucune suggestion ne correspond -->
+  <div *ngIf="filteredSuggestions.length === 0" class="no-results">
+    <p>Aucune suggestion ne correspond à votre recherche.</p>
+  </div>
+</div>
